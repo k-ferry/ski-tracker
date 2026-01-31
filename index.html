@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Ski Tracker">
+    <meta name="theme-color" content="#1e88e5">
+    <title>Ferry Family Ski Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.svg">
+    <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg">
+</head>
+<body>
+    <!-- Falling snowflakes -->
+    <div class="snowflakes" id="snowflakes"></div>
+
+    <header>
+        <h1>⛷️ Ferry Family Ski Adventure! 🏔️</h1>
+        <p class="resort-info">2024/2025 Season ❄️</p>
+    </header>
+
+    <main>
+        <!-- Season Stats Dashboard -->
+        <section class="dashboard">
+            <h2>Season Days</h2>
+            <div class="family-stats">
+                <div class="person-stat" data-person="kyle">
+                    <div class="person-avatar">🏂</div>
+                    <div class="person-name">Kyle</div>
+                    <div class="person-days">0 days</div>
+                </div>
+                <div class="person-stat" data-person="christine">
+                    <div class="person-avatar">⛷️</div>
+                    <div class="person-name">Christine</div>
+                    <div class="person-days">0 days</div>
+                </div>
+                <div class="person-stat" data-person="benjamin">
+                    <div class="person-avatar">⛷️</div>
+                    <div class="person-name">Benjamin</div>
+                    <div class="person-days">0 days</div>
+                </div>
+                <div class="person-stat" data-person="lani">
+                    <div class="person-avatar">⛷️</div>
+                    <div class="person-name">Lani</div>
+                    <div class="person-days">0 days</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-tab="days">Ski Days</button>
+            <button class="tab" data-tab="trails">Trail Tracker</button>
+        </div>
+
+        <!-- Ski Days Tab -->
+        <section class="tab-content active" id="days-tab">
+            <div class="add-day-section">
+                <h3>Log a Ski Day</h3>
+                <div class="date-picker">
+                    <input type="date" id="skiDate">
+                    <div class="mountain-select">
+                        <label for="mountain">Mountain:</label>
+                        <select id="mountain">
+                            <option value="Gore Mountain">Gore Mountain</option>
+                            <option value="other">+ Add Other Mountain...</option>
+                        </select>
+                        <input type="text" id="customMountain" placeholder="Enter mountain name" style="display: none;">
+                    </div>
+                    <div class="family-checkboxes">
+                        <label><input type="checkbox" value="kyle"> Kyle 🏂</label>
+                        <label><input type="checkbox" value="christine"> Christine ⛷️</label>
+                        <label><input type="checkbox" value="benjamin"> Benjamin ⛷️</label>
+                        <label><input type="checkbox" value="lani"> Lani ⛷️</label>
+                    </div>
+                    <input type="text" id="dayNotes" placeholder="Notes (optional)">
+                    <button id="addDayBtn">Add Ski Day</button>
+                </div>
+            </div>
+
+            <div class="ski-days-list">
+                <h3>Ski Days This Season</h3>
+                <div id="daysLog"></div>
+            </div>
+        </section>
+
+        <!-- Trail Tracker Tab -->
+        <section class="tab-content" id="trails-tab">
+            <div class="trail-header">
+                <h3>Gore Mountain Trails</h3>
+                <p class="trail-subtitle">Check off trails as you conquer them!</p>
+            </div>
+
+            <div class="trail-stats">
+                <div class="trail-stat">
+                    <span class="stat-number" id="trailsCompleted">0</span>
+                    <span class="stat-label">Trails Done</span>
+                </div>
+                <div class="trail-stat">
+                    <span class="stat-number" id="trailsTotal">0</span>
+                    <span class="stat-label">Total Trails</span>
+                </div>
+                <div class="trail-stat">
+                    <span class="stat-number" id="trailsPercent">0%</span>
+                    <span class="stat-label">Complete</span>
+                </div>
+            </div>
+
+            <div class="trail-progress-bar">
+                <div class="trail-progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+
+            <div class="difficulty-filter">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn green" data-filter="green">🟢 Green</button>
+                <button class="filter-btn blue" data-filter="blue">🔵 Blue</button>
+                <button class="filter-btn black" data-filter="black">◆ Black</button>
+                <button class="filter-btn double-black" data-filter="double-black">◆◆ Expert</button>
+                <button class="filter-btn glade" data-filter="glade">🌲 Glades</button>
+            </div>
+
+            <div class="show-filter">
+                <label><input type="checkbox" id="showIncomplete"> Show only incomplete</label>
+            </div>
+
+            <div id="trailsList"></div>
+        </section>
+    </main>
+
+    <footer>
+        <button id="exportBtn">Export Data</button>
+        <button id="importBtn">Import Data</button>
+        <input type="file" id="importFile" accept=".json" style="display: none;">
+    </footer>
+
+    <script src="trails.js"></script>
+    <script src="app.js"></script>
+    <script>
+        // Register Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registered:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('ServiceWorker registration failed:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>

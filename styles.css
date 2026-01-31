@@ -1,0 +1,840 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Comic Sans MS', 'Chalkboard', 'Comic Neue', cursive, sans-serif;
+    background: linear-gradient(180deg, #87CEEB 0%, #E0F4FF 50%, #FFFFFF 100%);
+    color: #333;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Falling snowflakes animation */
+.snowflakes {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.snowflake {
+    position: absolute;
+    top: -20px;
+    color: white;
+    font-size: 1.5rem;
+    text-shadow: 0 0 5px rgba(255,255,255,0.8);
+    animation: fall linear infinite;
+    opacity: 0.8;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(100vh) rotate(360deg);
+    }
+}
+
+/* Mountain background decoration */
+body::before {
+    content: '';
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 200px;
+    background:
+        linear-gradient(135deg, transparent 40%, #f0f0f0 40%, #f0f0f0 45%, transparent 45%),
+        linear-gradient(225deg, transparent 40%, #e8e8e8 40%, #e8e8e8 45%, transparent 45%),
+        linear-gradient(135deg, transparent 60%, #fff 60%);
+    z-index: 0;
+    pointer-events: none;
+}
+
+header {
+    background: linear-gradient(135deg, #1e88e5 0%, #42a5f5 100%);
+    padding: 1.5rem;
+    text-align: center;
+    border-bottom: 4px solid #ffd54f;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+
+header h1 {
+    color: #fff;
+    font-size: 2.2rem;
+    margin-bottom: 0.25rem;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    animation: bounce 2s ease-in-out infinite;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+.resort-info {
+    color: #fff;
+    font-size: 1rem;
+    opacity: 0.9;
+}
+
+main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 1rem;
+    padding-bottom: 100px;
+    position: relative;
+    z-index: 1;
+}
+
+/* Dashboard - Fun Cards */
+.dashboard {
+    background: linear-gradient(135deg, #fff 0%, #f5f5f5 100%);
+    border-radius: 20px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+    border: 3px solid #ffd54f;
+}
+
+.dashboard h2 {
+    text-align: center;
+    color: #1e88e5;
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+.family-stats {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.person-stat {
+    background: linear-gradient(135deg, #fff 0%, #e3f2fd 100%);
+    border-radius: 20px;
+    padding: 1rem 1.5rem;
+    text-align: center;
+    min-width: 110px;
+    transition: all 0.3s;
+    border: 3px solid #90caf9;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.person-stat:hover {
+    transform: scale(1.1) rotate(-2deg);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.person-stat::after {
+    content: '⭐';
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    font-size: 0.8rem;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.person-stat:hover::after {
+    opacity: 1;
+}
+
+.person-avatar {
+    font-size: 3rem;
+    margin-bottom: 0.25rem;
+    animation: wiggle 3s ease-in-out infinite;
+}
+
+@keyframes wiggle {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+}
+
+.person-name {
+    font-weight: bold;
+    color: #1565c0;
+    font-size: 1.1rem;
+}
+
+.person-days {
+    font-size: 1.8rem;
+    color: #e91e63;
+    font-weight: bold;
+    margin-top: 0.25rem;
+    text-shadow: 1px 1px 0 #fff;
+}
+
+/* Achievement badges */
+.person-stat[data-days="5"]::before,
+.person-stat[data-days="10"]::before,
+.person-stat[data-days="15"]::before,
+.person-stat[data-days="20"]::before {
+    content: '🏆';
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.5rem;
+    animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: translateX(-50%) scale(1); }
+    50% { transform: translateX(-50%) scale(1.2); }
+}
+
+/* Tabs */
+.tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.tab {
+    flex: 1;
+    padding: 1rem;
+    background: linear-gradient(135deg, #fff 0%, #e3f2fd 100%);
+    border: 3px solid #90caf9;
+    color: #1565c0;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 15px;
+    transition: all 0.3s;
+    font-family: inherit;
+}
+
+.tab:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.tab.active {
+    background: linear-gradient(135deg, #ffd54f 0%, #ffb300 100%);
+    color: #333;
+    border-color: #ff8f00;
+    transform: scale(1.05);
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+    animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Add Day Section */
+.add-day-section {
+    background: linear-gradient(135deg, #fff 0%, #e8f5e9 100%);
+    border-radius: 20px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    border: 3px solid #81c784;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.add-day-section h3 {
+    color: #2e7d32;
+    margin-bottom: 1rem;
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.add-day-section h3::before {
+    content: '📅';
+}
+
+.date-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.date-picker input[type="date"],
+.date-picker input[type="text"] {
+    padding: 0.75rem;
+    border: 3px solid #a5d6a7;
+    border-radius: 12px;
+    background: #fff;
+    color: #333;
+    font-size: 1.1rem;
+    font-family: inherit;
+}
+
+.date-picker input:focus {
+    outline: none;
+    border-color: #4caf50;
+    box-shadow: 0 0 10px rgba(76,175,80,0.3);
+}
+
+.mountain-select {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.mountain-select label {
+    font-weight: bold;
+    color: #2e7d32;
+}
+
+.mountain-select select {
+    padding: 0.75rem;
+    border: 3px solid #a5d6a7;
+    border-radius: 12px;
+    background: #fff;
+    color: #333;
+    font-size: 1.1rem;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.mountain-select select:focus {
+    outline: none;
+    border-color: #4caf50;
+}
+
+.day-resort {
+    font-size: 0.9rem;
+    color: #1565c0;
+    font-weight: 500;
+    margin-top: 0.25rem;
+}
+
+.family-checkboxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
+}
+
+.family-checkboxes label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    padding: 0.75rem 1rem;
+    background: linear-gradient(135deg, #fff 0%, #e3f2fd 100%);
+    border: 3px solid #90caf9;
+    border-radius: 15px;
+    transition: all 0.3s;
+    font-size: 1.1rem;
+}
+
+.family-checkboxes label:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+}
+
+.family-checkboxes label:has(input:checked) {
+    background: linear-gradient(135deg, #ffd54f 0%, #ffb300 100%);
+    border-color: #ff8f00;
+}
+
+.family-checkboxes input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+}
+
+#addDayBtn {
+    padding: 1rem;
+    background: linear-gradient(135deg, #4caf50 0%, #2e7d32 100%);
+    border: none;
+    border-radius: 15px;
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: inherit;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+#addDayBtn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 25px rgba(76,175,80,0.4);
+}
+
+#addDayBtn:active {
+    transform: scale(0.98);
+}
+
+/* Ski Days List */
+.ski-days-list {
+    background: linear-gradient(135deg, #fff 0%, #fff3e0 100%);
+    border-radius: 20px;
+    padding: 1.5rem;
+    border: 3px solid #ffb74d;
+}
+
+.ski-days-list h3 {
+    color: #e65100;
+    margin-bottom: 1rem;
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.ski-days-list h3::before {
+    content: '🎿';
+}
+
+.day-entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: #fff;
+    border-radius: 15px;
+    margin-bottom: 0.75rem;
+    border: 2px solid #ffe0b2;
+    transition: all 0.3s;
+}
+
+.day-entry:hover {
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.day-date {
+    font-weight: bold;
+    color: #e65100;
+    font-size: 1.1rem;
+}
+
+.day-people {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 1.8rem;
+}
+
+.day-notes {
+    font-size: 0.9rem;
+    color: #888;
+    margin-top: 0.25rem;
+}
+
+.day-info {
+    flex: 1;
+}
+
+.delete-day {
+    background: #ffebee;
+    border: 2px solid #ef9a9a;
+    color: #c62828;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0.5rem 0.75rem;
+    border-radius: 10px;
+    transition: all 0.3s;
+}
+
+.delete-day:hover {
+    background: #c62828;
+    color: #fff;
+    transform: scale(1.1);
+}
+
+/* Trail header */
+.trail-header {
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.trail-header h3 {
+    color: #1565c0;
+    font-size: 1.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.trail-subtitle {
+    color: #666;
+    font-size: 1rem;
+}
+
+/* Trail Stats - Fun display */
+.trail-stats {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, #fff 0%, #e8f5e9 100%);
+    border-radius: 20px;
+    border: 3px solid #81c784;
+}
+
+.trail-stat {
+    text-align: center;
+    padding: 0.5rem;
+}
+
+.stat-number {
+    display: block;
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #2e7d32;
+    text-shadow: 2px 2px 0 #c8e6c9;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: #558b2f;
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+/* Progress bar for trails */
+.trail-progress-bar {
+    width: 100%;
+    height: 30px;
+    background: #e0e0e0;
+    border-radius: 15px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    border: 3px solid #bdbdbd;
+}
+
+.trail-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4caf50 0%, #8bc34a 50%, #cddc39 100%);
+    border-radius: 12px;
+    transition: width 0.5s ease-out;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 10px;
+    color: #fff;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+}
+
+/* Difficulty Filter - Big fun buttons */
+.difficulty-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    justify-content: center;
+}
+
+.filter-btn {
+    padding: 0.75rem 1.25rem;
+    border: 3px solid #ccc;
+    border-radius: 25px;
+    background: #fff;
+    color: #666;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 1rem;
+    font-weight: bold;
+    font-family: inherit;
+}
+
+.filter-btn:hover {
+    transform: scale(1.1);
+}
+
+.filter-btn.active {
+    transform: scale(1.1);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.filter-btn.green {
+    border-color: #4caf50;
+    color: #2e7d32;
+}
+.filter-btn.green.active {
+    background: #4caf50;
+    color: #fff;
+}
+
+.filter-btn.blue {
+    border-color: #2196f3;
+    color: #1565c0;
+}
+.filter-btn.blue.active {
+    background: #2196f3;
+    color: #fff;
+}
+
+.filter-btn.black {
+    border-color: #333;
+    color: #333;
+}
+.filter-btn.black.active {
+    background: #333;
+    color: #fff;
+}
+
+.filter-btn.double-black {
+    border-color: #f44336;
+    color: #c62828;
+}
+.filter-btn.double-black.active {
+    background: linear-gradient(135deg, #f44336, #d32f2f);
+    color: #fff;
+}
+
+.filter-btn.glade {
+    border-color: #8bc34a;
+    color: #558b2f;
+}
+.filter-btn.glade.active {
+    background: #8bc34a;
+    color: #fff;
+}
+
+.show-filter {
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.show-filter label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #666;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+/* Trails List - Card style */
+#trailsList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.trail-area {
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+    border: 3px solid #e0e0e0;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+}
+
+.trail-area-header {
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    padding: 1rem;
+    font-weight: bold;
+    color: #1565c0;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.1rem;
+    transition: all 0.3s;
+}
+
+.trail-area-header:hover {
+    background: linear-gradient(135deg, #bbdefb 0%, #90caf9 100%);
+}
+
+.trail-area-header::before {
+    content: '⛰️';
+    margin-right: 0.5rem;
+}
+
+.area-progress {
+    font-size: 1rem;
+    background: #fff;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    color: #1565c0;
+}
+
+.trail-area-trails {
+    padding: 0.5rem;
+}
+
+.trail-area-trails.collapsed {
+    display: none;
+}
+
+.trail-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+}
+
+.trail-item:hover {
+    background: #e3f2fd;
+    border-color: #90caf9;
+    transform: translateX(5px);
+}
+
+.trail-item.completed {
+    background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+    border-color: #81c784;
+}
+
+.trail-item.completed .trail-name {
+    text-decoration: line-through;
+    color: #666;
+}
+
+.trail-item.completed::after {
+    content: '✅';
+    margin-left: auto;
+    font-size: 1.2rem;
+}
+
+.trail-checkbox {
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    accent-color: #4caf50;
+}
+
+.trail-difficulty {
+    font-size: 1.5rem;
+    width: 30px;
+    text-align: center;
+}
+
+.trail-difficulty.green { color: #4caf50; }
+.trail-difficulty.blue { color: #2196f3; }
+.trail-difficulty.black { color: #333; }
+.trail-difficulty.double-black { color: #f44336; }
+
+.trail-name {
+    flex: 1;
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+.trail-glade {
+    font-size: 1.2rem;
+    color: #8bc34a;
+}
+
+/* Celebration animation when completing a trail */
+@keyframes celebrate {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+.trail-item.just-completed {
+    animation: celebrate 0.5s ease-out;
+}
+
+/* Footer */
+footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+    padding: 1rem;
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    border-top: 4px solid #ffd54f;
+    z-index: 100;
+}
+
+footer button {
+    background: #fff;
+    color: #1565c0;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: bold;
+    font-family: inherit;
+}
+
+footer button:hover {
+    background: #ffd54f;
+    color: #333;
+    transform: scale(1.05);
+}
+
+/* Fun empty state */
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: #888;
+}
+
+.empty-state::before {
+    content: '🎿';
+    display: block;
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    animation: bounce 2s ease-in-out infinite;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    header h1 {
+        font-size: 1.6rem;
+    }
+
+    .family-stats {
+        gap: 0.5rem;
+    }
+
+    .person-stat {
+        padding: 0.75rem 1rem;
+        min-width: 80px;
+    }
+
+    .person-avatar {
+        font-size: 2rem;
+    }
+
+    .person-days {
+        font-size: 1.4rem;
+    }
+
+    .trail-stats {
+        gap: 1rem;
+        padding: 1rem;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+    }
+
+    .difficulty-filter {
+        gap: 0.4rem;
+    }
+
+    .filter-btn {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.85rem;
+    }
+}
