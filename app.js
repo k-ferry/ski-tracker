@@ -97,7 +97,7 @@ function showCelebration(message) {
         box-shadow: 0 10px 40px rgba(0,0,0,0.3);
         text-align: center;
         animation: popIn 0.5s ease-out forwards;
-        font-family: 'Comic Sans MS', cursive;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     `;
     popup.innerHTML = message || CELEBRATION_MESSAGES[Math.floor(Math.random() * CELEBRATION_MESSAGES.length)];
 
