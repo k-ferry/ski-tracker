@@ -1,5 +1,5 @@
 // Service Worker for Ferry Family Ski Tracker
-const CACHE_NAME = 'ski-tracker-v1';
+const CACHE_NAME = 'ski-tracker-v2';
 const urlsToCache = [
   './',
   './index.html',

@@ -61,12 +61,14 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('skiDate').valueAsDate = new Date();
 });
 
-// Create falling snowflakes
+// Create falling snowflakes and marshmallows
 function createSnowflakes() {
     const container = document.getElementById('snowflakes');
     const snowflakeChars = ['❄', '❅', '❆', '✻', '✼', '❉'];
+    const marshmallowChars = ['◯', '○', '◎'];
 
-    for (let i = 0; i < 30; i++) {
+    // Create snowflakes
+    for (let i = 0; i < 25; i++) {
         const snowflake = document.createElement('div');
         snowflake.className = 'snowflake';
         snowflake.textContent = snowflakeChars[Math.floor(Math.random() * snowflakeChars.length)];
@@ -76,6 +78,19 @@ function createSnowflakes() {
         snowflake.style.fontSize = (Math.random() * 1 + 0.8) + 'rem';
         snowflake.style.opacity = Math.random() * 0.6 + 0.4;
         container.appendChild(snowflake);
+    }
+
+    // Create marshmallows
+    for (let i = 0; i < 8; i++) {
+        const marshmallow = document.createElement('div');
+        marshmallow.className = 'snowflake marshmallow';
+        marshmallow.textContent = marshmallowChars[Math.floor(Math.random() * marshmallowChars.length)];
+        marshmallow.style.left = Math.random() * 100 + '%';
+        marshmallow.style.animationDuration = (Math.random() * 6 + 6) + 's';
+        marshmallow.style.animationDelay = (Math.random() * 10) + 's';
+        marshmallow.style.fontSize = (Math.random() * 0.6 + 0.6) + 'rem';
+        marshmallow.style.opacity = Math.random() * 0.5 + 0.3;
+        container.appendChild(marshmallow);
     }
 }
 
@@ -263,6 +278,11 @@ function setupEventListeners() {
     // Add ski day
     document.getElementById('addDayBtn').addEventListener('click', addSkiDay);
 
+    // Family checkboxes - show/hide cocoa inputs
+    document.querySelectorAll('.family-checkboxes input').forEach(checkbox => {
+        checkbox.addEventListener('change', updateCocoaInputs);
+    });
+
     // Trail filters
     document.querySelectorAll('.filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -285,6 +305,40 @@ function setupEventListeners() {
         document.getElementById('importFile').click();
     });
     document.getElementById('importFile').addEventListener('change', importData);
+}
+
+function updateCocoaInputs() {
+    const checkedPeople = Array.from(document.querySelectorAll('.family-checkboxes input:checked')).map(cb => cb.value);
+    const cocoaSection = document.getElementById('cocoaSection');
+    const cocoaInputs = document.getElementById('cocoaInputs');
+
+    if (checkedPeople.length === 0) {
+        cocoaSection.style.display = 'none';
+        cocoaInputs.innerHTML = '';
+        return;
+    }
+
+    cocoaSection.style.display = 'block';
+    cocoaInputs.innerHTML = checkedPeople.map(personId => {
+        const person = FAMILY.find(f => f.id === personId);
+        return `
+            <div class="cocoa-input-row">
+                <label>${person.emoji} ${person.name}</label>
+                <div class="cocoa-counter">
+                    <button type="button" class="cocoa-btn minus" onclick="adjustCocoa('${personId}', -1)">-</button>
+                    <input type="number" id="cocoa-${personId}" value="0" min="0" max="10" readonly>
+                    <button type="button" class="cocoa-btn plus" onclick="adjustCocoa('${personId}', 1)">+</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function adjustCocoa(personId, delta) {
+    const input = document.getElementById(`cocoa-${personId}`);
+    let value = parseInt(input.value) || 0;
+    value = Math.max(0, Math.min(10, value + delta));
+    input.value = value;
 }
 
 function addSkiDay() {
@@ -317,6 +371,18 @@ function addSkiDay() {
         return;
     }
 
+    // Collect cocoa data
+    const cocoas = {};
+    people.forEach(personId => {
+        const cocoaInput = document.getElementById(`cocoa-${personId}`);
+        if (cocoaInput) {
+            const count = parseInt(cocoaInput.value) || 0;
+            if (count > 0) {
+                cocoas[personId] = count;
+            }
+        }
+    });
+
     // Check if day already exists for this resort
     const existingIndex = skiDays.findIndex(d => d.date === dateInput.value && d.resort === resort);
     if (existingIndex > -1) {
@@ -325,6 +391,13 @@ function addSkiDay() {
         if (notesInput.value) {
             skiDays[existingIndex].notes = notesInput.value;
         }
+        // Merge cocoas
+        if (!skiDays[existingIndex].cocoas) {
+            skiDays[existingIndex].cocoas = {};
+        }
+        Object.keys(cocoas).forEach(personId => {
+            skiDays[existingIndex].cocoas[personId] = (skiDays[existingIndex].cocoas[personId] || 0) + cocoas[personId];
+        });
     } else {
         // Add new day
         skiDays.push({
@@ -332,7 +405,8 @@ function addSkiDay() {
             date: dateInput.value,
             people: people,
             notes: notesInput.value || null,
-            resort: resort
+            resort: resort,
+            cocoas: cocoas
         });
     }
 
@@ -352,6 +426,9 @@ function addSkiDay() {
     customMountainInput.value = '';
     customMountainInput.style.display = 'none';
     mountainSelect.value = 'Gore Mountain';
+    // Reset cocoa section
+    document.getElementById('cocoaSection').style.display = 'none';
+    document.getElementById('cocoaInputs').innerHTML = '';
 }
 
 function deleteDay(dayId) {
@@ -387,12 +464,23 @@ function renderDays() {
 
         const resortDisplay = day.resort || 'Gore Mountain';
 
+        // Build cocoa display
+        let cocoaDisplay = '';
+        if (day.cocoas && Object.keys(day.cocoas).length > 0) {
+            const cocoaItems = Object.entries(day.cocoas).map(([personId, count]) => {
+                const person = FAMILY.find(f => f.id === personId);
+                return `<span class="cocoa-item">${person ? person.emoji : ''} ${count}☕</span>`;
+            }).join(' ');
+            cocoaDisplay = `<div class="day-cocoas">${cocoaItems}</div>`;
+        }
+
         return `
             <div class="day-entry">
                 <div class="day-info">
                     <div class="day-date">${dateStr}</div>
                     <div class="day-resort">🏔️ ${resortDisplay}</div>
                     <div class="day-people">${peopleEmojis}</div>
+                    ${cocoaDisplay}
                     ${day.notes ? `<div class="day-notes">${day.notes}</div>` : ''}
                 </div>
                 <button class="delete-day" onclick="deleteDay('${day.id}')">&times;</button>
@@ -481,7 +569,7 @@ function getDifficultyIcon(difficulty) {
 }
 
 function updateStats() {
-    // Update family ski day counts
+    // Update family ski day counts and cocoa counts
     FAMILY.forEach(person => {
         const days = skiDays.filter(d => d.people.includes(person.id)).length;
         const statEl = document.querySelector(`.person-stat[data-person="${person.id}"] .person-days`);
@@ -492,6 +580,18 @@ function updateStats() {
         const personStat = document.querySelector(`.person-stat[data-person="${person.id}"]`);
         if (personStat) {
             personStat.setAttribute('data-days', days);
+        }
+
+        // Calculate total cocoas for this person
+        let totalCocoas = 0;
+        skiDays.forEach(day => {
+            if (day.cocoas && day.cocoas[person.id]) {
+                totalCocoas += day.cocoas[person.id];
+            }
+        });
+        const cocoaEl = document.querySelector(`.person-stat[data-person="${person.id}"] .person-cocoas`);
+        if (cocoaEl) {
+            cocoaEl.textContent = `☕ ${totalCocoas}`;
         }
     });
 
@@ -578,3 +678,4 @@ function importData(e) {
 // Make functions available globally
 window.deleteDay = deleteDay;
 window.toggleTrail = toggleTrail;
+window.adjustCocoa = adjustCocoa;
